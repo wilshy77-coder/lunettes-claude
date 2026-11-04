@@ -1,0 +1,71 @@
+# Compilation sur Codemagic (Mac M2 gratuit, 500 min/mois).
+# Fournit un .ipa NON signé, à installer avec Sideloadly depuis ton PC.
+workflows:
+  lunettes-claude:
+    name: Fabriquer l'appli (.ipa)
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      xcode: "26.4"
+      vars:
+        BUNDLE_ID: com.wilshy.lunettesclaude
+        META_APP_ID: "0"
+    scripts:
+      - name: Remettre les fichiers dans leurs dossiers (si envoyés à plat)
+        script: |
+          if [ ! -d LunettesClaude ]; then
+            mkdir -p LunettesClaude/Assets.xcassets/AppIcon.appiconset
+            mv ./*.swift LunettesClaude/
+            mv Info.plist LunettesClaude/
+            mv AppIcon.png LunettesClaude/Assets.xcassets/AppIcon.appiconset/
+            mv Contents.json LunettesClaude/Assets.xcassets/AppIcon.appiconset/Contents.json
+            if [ -f "Contents (1).json" ]; then
+              mv "Contents (1).json" LunettesClaude/Assets.xcassets/Contents.json
+            else
+              echo '{ "info" : { "author" : "xcode", "version" : 1 } }' > LunettesClaude/Assets.xcassets/Contents.json
+            fi
+          fi
+          find LunettesClaude -type f | sort
+          xcodebuild -version
+
+      - name: Installer XcodeGen et générer le projet
+        script: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Compiler
+        script: |
+          set -o pipefail
+          xcodebuild \
+            -project LunettesClaude.xcodeproj \
+            -scheme LunettesClaude \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            -skipPackagePluginValidation \
+            -skipMacroValidation \
+            PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" \
+            META_APP_ID="$META_APP_ID" \
+            CLIENT_TOKEN="" \
+            DEVELOPMENT_TEAM="" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build > build.log 2>&1 || true
+          grep -E "error:|BUILD (SUCCEEDED|FAILED)" build.log | head -60 || true
+          if [ ! -d build/Build/Products/Release-iphoneos/LunettesClaude.app ]; then
+            echo "=== Fin du journal ==="
+            tail -120 build.log
+            exit 1
+          fi
+
+      - name: Emballer le .ipa
+        script: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/LunettesClaude.app Payload/
+          zip -qry LunettesClaude.ipa Payload
+          ls -lh LunettesClaude.ipa
+    artifacts:
+      - LunettesClaude.ipa
+      - build.log
