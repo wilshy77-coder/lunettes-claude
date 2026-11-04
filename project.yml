@@ -1,0 +1,47 @@
+# Projet Xcode généré automatiquement par XcodeGen (pas besoin de Mac pour l'éditer).
+# GitHub Actions lance `xcodegen generate` puis compile l'appli.
+name: LunettesClaude
+
+options:
+  bundleIdPrefix: com.wilshy
+  deploymentTarget:
+    iOS: "17.2"
+  createIntermediateGroups: true
+
+packages:
+  MetaWearablesDAT:
+    url: https://github.com/facebook/meta-wearables-dat-ios
+    exactVersion: 1.0.1
+
+targets:
+  LunettesClaude:
+    type: application
+    platform: iOS
+    sources:
+      - path: LunettesClaude
+        excludes:
+          - Info.plist
+    dependencies:
+      - package: MetaWearablesDAT
+        product: MWDATCore
+      - package: MetaWearablesDAT
+        product: MWDATCamera
+    settings:
+      base:
+        PRODUCT_NAME: LunettesClaude
+        PRODUCT_BUNDLE_IDENTIFIER: com.wilshy.lunettesclaude
+        INFOPLIST_FILE: LunettesClaude/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        SWIFT_STRICT_CONCURRENCY: minimal
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        # Mode développeur Meta : "0" = pas d'App ID, le kit saute la vérification.
+        META_APP_ID: "0"
+        CLIENT_TOKEN: ""
+        DEVELOPMENT_TEAM: ""
+        CODE_SIGN_STYLE: Manual
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+    scheme: {}
