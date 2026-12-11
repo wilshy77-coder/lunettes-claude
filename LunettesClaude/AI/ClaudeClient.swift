@@ -15,6 +15,14 @@ enum ClaudeModel: String, CaseIterable, Identifiable {
     case .opus: return "Opus 5.5 (le plus fort)"
     }
   }
+
+  var shortName: String {
+    switch self {
+    case .sonnet: return "Sonnet"
+    case .haiku: return "Haiku"
+    case .opus: return "Opus"
+    }
+  }
 }
 
 struct ClaudeError: LocalizedError {

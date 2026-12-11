@@ -13,6 +13,13 @@ final class Speaker: NSObject {
   /// Vitesse de lecture (0.5 = normal pour iOS).
   var rate: Float = AVSpeechUtteranceDefaultSpeechRate
 
+  /// Voix choisie dans les réglages (vide = la meilleure voix française installée).
+  var voiceIdentifier = "" {
+    didSet {
+      if voiceIdentifier != oldValue { cachedVoice = nil }
+    }
+  }
+
   override init() {
     super.init()
     synthesizer.delegate = self
@@ -22,12 +29,44 @@ final class Speaker: NSObject {
 
   var isSpeaking: Bool { pending > 0 }
 
+  private var cachedVoice: AVSpeechSynthesisVoice?
+
+  private var voice: AVSpeechSynthesisVoice? {
+    if let cachedVoice { return cachedVoice }
+    let chosen = voiceIdentifier.isEmpty ? nil : AVSpeechSynthesisVoice(identifier: voiceIdentifier)
+    let resolved = chosen ?? Self.bestFrenchVoice()
+    cachedVoice = resolved
+    return resolved
+  }
+
   /// La meilleure voix française installée sur le téléphone.
-  private lazy var voice: AVSpeechSynthesisVoice? = {
+  nonisolated static func bestFrenchVoice() -> AVSpeechSynthesisVoice? {
     let french = AVSpeechSynthesisVoice.speechVoices().filter { $0.language == "fr-FR" }
     return french.max { $0.quality.rawValue < $1.quality.rawValue }
       ?? AVSpeechSynthesisVoice(language: "fr-FR")
-  }()
+  }
+
+  struct VoiceOption: Identifiable, Hashable {
+    let id: String
+    let name: String
+  }
+
+  /// Les voix françaises installées, les meilleures d'abord.
+  nonisolated static func frenchVoices() -> [VoiceOption] {
+    AVSpeechSynthesisVoice.speechVoices()
+      .filter { $0.language.hasPrefix("fr") }
+      .sorted { $0.quality.rawValue > $1.quality.rawValue }
+      .map { voice in
+        let quality: String
+        switch voice.quality {
+        case .premium: quality = "premium"
+        case .enhanced: quality = "améliorée"
+        default: quality = "standard"
+        }
+        let region = voice.language == "fr-FR" ? "" : " (\(voice.language))"
+        return VoiceOption(id: voice.identifier, name: "\(voice.name)\(region) · \(quality)")
+      }
+  }
 
   /// Dit une phrase complète tout de suite (après celles déjà en file).
   func say(_ text: String) {

@@ -1,14 +1,29 @@
 # Claude Lunettes
 
-Une appli iPhone qui met Claude dans tes Ray-Ban Meta. Tu poses ta question, Claude regarde ce que tu vois avec la caméra des lunettes, et il te répond dans les oreilles.
+Une appli iPhone qui met une IA dans tes Ray-Ban Meta. Tu poses ta question, l'IA regarde ce que tu vois avec la caméra des lunettes, et elle te répond dans les oreilles.
 
 ```
 Toi : « C'est quoi ce plat sur la carte ? »
   → micro des lunettes → reconnaissance vocale (iPhone)
   → photo prise par les lunettes
-  → API Claude (Sonnet 5.5, recherche web possible)
+  → Claude (clé API) ou Apple Intelligence (gratuit, sans clé)
   → réponse lue dans les haut-parleurs des lunettes
 ```
+
+## Nouveautés de la version 2
+
+- **Deux moteurs au choix** (Réglages › Intelligence) :
+  - **Claude** : le plus intelligent, voit vraiment l'image, cherche sur le web. Il faut une clé API.
+  - **Apple Intelligence** : **gratuit, sans clé, même sans internet**. Tourne sur l'iPhone (iPhone 15 Pro ou plus récent, iOS 26, Apple Intelligence activé). Moins fort, pas de web ; l'appli lui décrit le texte et les objets vus par la caméra.
+  - Sans clé Claude, l'appli bascule toute seule sur Apple Intelligence.
+  - À savoir : un abonnement claude.ai (Pro ou Max) ne donne pas accès à l'API, on ne peut donc pas l'utiliser ici.
+- **Nouveau design** : orbe animée qui change de couleur (écoute, regarde, réfléchit, répond), conversation en bulles, commandes en bas de l'écran sous le pouce, vibrations.
+- **Modes** : Assistant, Traducteur, Lis-moi, Décris, Guide touristique, Cuisine. Chacun a son **action rapide** (bouton caméra à gauche) : photo + question toute prête, sans parler.
+- **Écrire au lieu de parler** (bouton clavier à droite), et des suggestions à toucher.
+- **Historique** (horloge en haut à gauche) : recherche, vignette de ce que tu voyais, relire dans les lunettes, partager.
+- **Voix réglable** : vitesse et choix de la voix, avec un bouton pour écouter.
+- **Siri et raccourcis** : « Dis Siri, parler à Claude Lunettes », « Lis-moi ce que je vois avec Claude Lunettes », « Décris ce que je vois avec Claude Lunettes ».
+- Appui long sur une réponse : copier, relire, partager.
 
 Ça ne touche **pas** au logiciel des lunettes : Meta AI reste là. L'appli passe par le kit officiel de Meta pour les développeurs (Wearables Device Access Toolkit), en mode développeur.
 
@@ -20,7 +35,7 @@ Toi : « C'est quoi ce plat sur la carte ? »
 - Ton **PC Windows** et le câble de l'iPhone
 - Un compte **GitHub** (gratuit) : c'est lui qui fabrique l'appli sur un Mac dans le cloud
 - Ton **identifiant Apple** habituel (le compte gratuit suffit)
-- Un compte **API Anthropic** avec un peu de crédit (5 $ = des centaines de questions)
+- Au choix : un compte **API Anthropic** avec un peu de crédit (5 $ = des centaines de questions), **ou** un iPhone compatible Apple Intelligence (gratuit, sans clé)
 
 Compte environ 45 minutes la première fois.
 
@@ -57,7 +72,11 @@ Compte environ 45 minutes la première fois.
 
 > **Limite du compte Apple gratuit** : l'appli doit être re-signée **tous les 7 jours**. Laisse le PC allumé avec Sideloadly sur le même Wi-Fi que l'iPhone pour qu'il le fasse tout seul, sinon refais **Start** (tes réglages et ta clé restent).
 
-## Étape 4 — Ta clé API Claude
+## Étape 4 — Choisir ton IA
+
+**Option gratuite** : dans l'appli, roue crantée › Intelligence › **Apple (gratuit)**. Si le message dit que ce n'est pas prêt, active Apple Intelligence dans Réglages › Apple Intelligence et Siri, et laisse le modèle se télécharger.
+
+**Option Claude (meilleure qualité)** :
 
 1. Va sur **console.anthropic.com**, ajoute un peu de crédit (**Billing**).
 2. Conseil : fixe une **limite de dépense mensuelle** au même endroit.
@@ -71,7 +90,7 @@ Ouvre **Claude Lunettes** et suis la carte « Mise en route » :
 1. **Connecter** → l'appli Meta AI s'ouvre, valide, tu reviens.
 2. **Autoriser la caméra** → dans Meta AI, choisis **Toujours autoriser**.
 3. **Autoriser** le micro et la reconnaissance vocale.
-4. **Ajouter** ta clé API (si pas déjà fait).
+4. **Choisir** ton IA (Apple gratuit, ou clé Claude).
 
 ---
 
@@ -138,5 +157,7 @@ Ta voix est transcrite par l'iPhone (reconnaissance vocale d'Apple). Le texte de
 - `LunettesClaude/Glasses/GlassesManager.swift` : connexion aux lunettes, caméra, « Hey Meta » (kit Meta DAT 1.0.1)
 - `LunettesClaude/Voice/` : micro des lunettes (Bluetooth HFP), reconnaissance vocale en français, lecture des réponses phrase par phrase
 - `LunettesClaude/AI/ClaudeClient.swift` : appel à l'API Claude en streaming, avec la recherche web
-- `LunettesClaude/App/Assistant.swift` : enchaîne écoute → photo → Claude → réponse
+- `LunettesClaude/AI/AppleAI.swift` : Apple Intelligence sur l'iPhone (gratuit) ; `ImageInsight.swift` : lecture du texte et des objets sur la photo
+- `LunettesClaude/App/Assistant.swift` : enchaîne écoute → photo → IA → réponse ; `Persona.swift` : les modes ; `HistoryStore.swift` : l'historique
+- `LunettesClaude/Views/` : écran principal, réglages, historique
 - `project.yml` + `.github/workflows/build-ipa.yml` : génération du projet Xcode et compilation sur GitHub

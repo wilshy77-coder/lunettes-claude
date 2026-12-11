@@ -20,22 +20,6 @@ jobs:
         with:
           xcode-version: latest-stable
 
-      - name: Remettre les fichiers dans leurs dossiers (si envoyés à plat)
-        run: |
-          if [ ! -d LunettesClaude ]; then
-            mkdir -p LunettesClaude/Assets.xcassets/AppIcon.appiconset
-            mv ./*.swift LunettesClaude/
-            mv Info.plist LunettesClaude/
-            mv AppIcon.png LunettesClaude/Assets.xcassets/AppIcon.appiconset/
-            mv Contents.json LunettesClaude/Assets.xcassets/AppIcon.appiconset/Contents.json
-            if [ -f "Contents (1).json" ]; then
-              mv "Contents (1).json" LunettesClaude/Assets.xcassets/Contents.json
-            else
-              echo '{ "info" : { "author" : "xcode", "version" : 1 } }' > LunettesClaude/Assets.xcassets/Contents.json
-            fi
-          fi
-          find LunettesClaude -type f | sort
-
       - name: Installer XcodeGen
         run: brew install xcodegen
 
